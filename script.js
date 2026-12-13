@@ -156,6 +156,36 @@ function runBench() {
 
 ACTIONS.bench = runBench;
 
+let autoTimer = null;
+
+function stopAuto() {
+  if (autoTimer !== null) {
+    clearInterval(autoTimer);
+    autoTimer = null;
+  }
+}
+
+function toggleAuto() {
+  if (autoTimer !== null) {
+    stopAuto();
+    showToast("Автопечать выключена");
+    return;
+  }
+
+  showToast("Автопечать: каждые 1,5 секунды");
+
+  autoTimer = setInterval(() => {
+    if (state.queue.length === 0) {
+      stopAuto();
+      showToast("Очередь пуста автопечать выключена");
+      return;
+    }
+    printNext();
+  }, 1500);
+}
+
+ACTIONS.auto = toggleAuto;
+
 // ===== Вывод: табло, списки, строка замера, сообщение — готово =====
 function makeItem(order) {
   const li = document.createElement("li");
