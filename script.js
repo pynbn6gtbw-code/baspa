@@ -114,6 +114,48 @@ function undoAction() {
 
 ACTIONS.undo = undoAction;
 
+function serveByShift(total = 1000) {
+  const list = [];
+  for (let i = 1; i <= total; i++) {
+    list.push(i);
+  }
+
+  let steps = 0;
+  while (list.length > 0) {
+    list.shift();
+    steps += list.length + 1;
+  }
+  return steps;
+}
+
+function serveByHead(total = 1000) {
+  const list = [];
+  for (let i = 1; i <= total; i++) {
+    list.push(i);
+  }
+
+  let head = 0;
+  let steps = 0;
+  while (head < list.length) {
+    head += 1;
+    steps += 1;
+  }
+  return steps;
+}
+
+function runBench() {
+  const shiftSteps = serveByShift(1000);
+  const headSteps = serveByHead(1000);
+
+  console.log(`1000 заказов: shift ${shiftSteps} шагов, head ${headSteps}`);
+  if (logBody) {
+    logBody.append(makeRow(["shift", "1000", String(shiftSteps)]));
+    logBody.append(makeRow(["head", "1000", String(headSteps)]));
+  }
+}
+
+ACTIONS.bench = runBench;
+
 // ===== Вывод: табло, списки, строка замера, сообщение — готово =====
 function makeItem(order) {
   const li = document.createElement("li");
