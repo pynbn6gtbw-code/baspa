@@ -55,6 +55,23 @@ function addOrder(kind) {
 
 ACTIONS.add = addOrder;
 
+function printNext() {
+  if (state.queue.length === 0) {
+    showToast("Очередь пуста");
+    return;
+  }
+
+  const prevNow = state.now;
+  const order = state.queue.shift();
+  state.now = order;
+  state.actions.push({ type: "print", order: order, prevNow: prevNow });
+
+  console.log(`Печать ${order.code}, в очереди: ${state.queue.length}`);
+  render();
+}
+
+ACTIONS.next = printNext;
+
 // ===== Вывод: табло, списки, строка замера, сообщение — готово =====
 function makeItem(order) {
   const li = document.createElement("li");
