@@ -86,6 +86,34 @@ function repeatOrder() {
 
 ACTIONS.repeat = repeatOrder;
 
+function undoAction() {
+  if (state.actions.length === 0) {
+    showToast("Отменять нечего");
+    return;
+  }
+
+  const last = state.actions.pop();
+
+  if (last.type === "add") {
+    const index = state.queue.indexOf(last.order);
+    if (index !== -1) {
+      state.queue.splice(index, 1);
+    } else {
+      state.queue.pop();
+    }
+    console.log(`Отменили заказ ${last.order.code}`);
+  } else if (last.type === "print") {
+    const order = state.printed.pop() || last.order;
+    state.queue.unshift(order);
+    state.now = last.prevNow;
+    console.log(`Отменили печать ${order.code}`);
+  }
+
+  render();
+}
+
+ACTIONS.undo = undoAction;
+
 // ===== Вывод: табло, списки, строка замера, сообщение — готово =====
 function makeItem(order) {
   const li = document.createElement("li");
