@@ -64,6 +64,7 @@ function printNext() {
   const prevNow = state.now;
   const order = state.queue.shift();
   state.now = order;
+  state.printed.push(order);
   state.actions.push({ type: "print", order: order, prevNow: prevNow });
 
   console.log(`Печать ${order.code}, в очереди: ${state.queue.length}`);
@@ -71,6 +72,19 @@ function printNext() {
 }
 
 ACTIONS.next = printNext;
+
+function repeatOrder() {
+  if (state.printed.length === 0) {
+    showToast("Еще печатать нечего");
+    return;
+  }
+
+  const top = state.printed[state.printed.length - 1];
+  showToast(`Еще раз: ${top.code}`);
+  console.log(`Повторная печать ${top.code}`);
+}
+
+ACTIONS.repeat = repeatOrder;
 
 // ===== Вывод: табло, списки, строка замера, сообщение — готово =====
 function makeItem(order) {
