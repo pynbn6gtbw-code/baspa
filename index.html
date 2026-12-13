@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Баспа — очередь печати</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <!-- 1. Шапка -->
+  <header class="header">
+    <img class="logo" src="images/logo.svg" alt="" width="48" height="48">
+    <div class="brand-box">
+      <h1 class="brand">Баспа</h1>
+      <p class="tagline">Копицентр колледжа: заказ, печать, выдача</p>
+    </div>
+    <p class="stats" id="stats">В очереди: 0</p>
+  </header>
+
+  <main class="layout" id="app">
+    <!-- 2. Пульт: заказы и печать -->
+    <section class="panel" aria-labelledby="take-title">
+      <h2 class="panel-title" id="take-title">Добавить заказ</h2>
+      <div class="services">
+        <button class="btn" data-action="add" data-kind="essay">
+          Реферат</button>
+        <button class="btn" data-action="add" data-kind="photo">
+          Фото</button>
+        <button class="btn" data-action="add" data-kind="form">
+          Бланк</button>
+      </div>
+
+      <h2 class="panel-title">Принтер</h2>
+      <div class="toolbar">
+        <button class="btn-light" data-action="next">
+          Печатать следующий</button>
+        <button class="btn-light" data-action="repeat">
+          Повторить печать</button>
+        <button class="btn-light" data-action="undo">Отменить</button>
+        <button class="btn-light" data-action="auto">Автопечать</button>
+      </div>
+    </section>
+
+    <!-- 3. Табло: сейчас, очередь, напечатанные -->
+    <section class="board" aria-labelledby="board-title">
+      <h2 class="section-title" id="board-title">Табло</h2>
+      <div class="screen">
+        <p class="screen-label">Сейчас печатается</p>
+        <p class="screen-now" id="now">—</p>
+        <p class="screen-next" id="next">Следующий: никого</p>
+      </div>
+
+      <div class="columns">
+        <div>
+          <h3 class="sub-title">Очередь · первый слева</h3>
+          <ol class="orders" id="queue"></ol>
+        </div>
+        <div>
+          <h3 class="sub-title">Последние напечатанные · сверху</h3>
+          <ul class="stack" id="printed"></ul>
+        </div>
+      </div>
+
+      <h2 class="section-title">Замеры</h2>
+      <div class="toolbar">
+        <button class="btn-light" data-action="bench">1000 заказов</button>
+      </div>
+      <div class="table-box">
+        <table class="log">
+          <thead>
+            <tr><th>Способ</th><th>Заказов</th><th>Шагов</th></tr>
+          </thead>
+          <tbody id="log"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- 4. Подвал -->
+  <footer class="footer">
+    <p class="copy">Баспа · домашнее задание · стек и очередь</p>
+  </footer>
+
+  <!-- 5. Сообщение -->
+  <p class="toast" id="toast" role="status" aria-live="polite"></p>
+</body>
+</html>

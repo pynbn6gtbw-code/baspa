@@ -1,0 +1,121 @@
+console.log('script.js подключен');
+
+// ===== Данные: что печатаем — готово =====
+// буква — первая буква номера заказа: Р-001, Ф-001, Б-001
+const KINDS = {
+  essay: { letter: 'Р', name: 'Реферат' },
+  photo: { letter: 'Ф', name: 'Фото' },
+  form: { letter: 'Б', name: 'Бланк' },
+};
+
+// ===== Заказы: номер по порядку у каждого вида — готово =====
+const counters = { essay: 0, photo: 0, form: 0 };
+
+function makeOrder(kind) {
+  counters[kind] = counters[kind] + 1;
+  const num = String(counters[kind]).padStart(3, '0');
+  return { code: `${KINDS[kind].letter}-${num}`, kind: kind };
+}
+
+// ===== Состояние =====
+const state = {
+  queue: [], // очередь на печать: первый — в начале массива
+  printed: [], // стек: напечатанные, последний — в конце массива
+  actions: [], // стек: что сделали — для «Отменить»
+  now: null, // что печатается сейчас
+};
+
+// ===== Элементы =====
+const statsEl = document.querySelector('#stats');
+const nowEl = document.querySelector('#now');
+const nextEl = document.querySelector('#next');
+const queueEl = document.querySelector('#queue');
+const printedEl = document.querySelector('#printed');
+const logBody = document.querySelector('#log');
+const toast = document.querySelector('#toast');
+
+// ===== Действия кнопок: заполним по шагам =====
+const ACTION_NAMES = {
+  add: 'Добавить заказ',
+  next: 'Печатать следующий',
+  repeat: 'Повторить печать',
+  undo: 'Отменить',
+  auto: 'Автопечать',
+  bench: '1000 заказов',
+};
+const ACTIONS = {};
+
+// ===== Вывод: табло, списки, строка замера, сообщение — готово =====
+function makeItem(order) {
+  const li = document.createElement('li');
+  li.className = 'order';
+  li.textContent = order.code;
+  const small = document.createElement('small');
+  small.textContent = KINDS[order.kind].name;
+  li.append(small);
+  return li;
+}
+
+function fillList(listEl, orders, emptyText) {
+  listEl.innerHTML = '';
+  if (orders.length === 0) {
+    const li = document.createElement('li');
+    li.className = 'empty';
+    li.textContent = emptyText;
+    listEl.append(li);
+    return;
+  }
+  orders.forEach((order) => listEl.append(makeItem(order)));
+}
+
+function render() {
+  statsEl.textContent = `В очереди: ${state.queue.length}`;
+  nowEl.textContent = state.now === null ? '—' : state.now.code;
+  const first = state.queue[0];
+  nextEl.textContent = first === undefined
+    ? 'Следующий: никого'
+    : `Следующий: ${first.code}`;
+  fillList(queueEl, state.queue, 'пусто');
+  const lastFive = [...state.printed].reverse().slice(0, 5);
+  fillList(printedEl, lastFive, 'еще ничего');
+}
+
+function makeRow(cells) {
+  const tr = document.createElement('tr');
+  cells.forEach((text) => {
+    const td = document.createElement('td');
+    td.textContent = text;
+    tr.append(td);
+  });
+  return tr;
+}
+
+let toastTimer = 0;
+
+function showToast(text) {
+  toast.textContent = text;
+  toast.classList.add('is-visible');
+  console.log('Сообщение:', text);
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => {
+    toast.classList.remove('is-visible');
+  }, 2500);
+}
+
+// ===== Кнопки: действие — в data-action, вид — в data-kind =====
+document.querySelector('#app').addEventListener('click', (event) => {
+  const btn = event.target.closest('[data-action]');
+  if (btn === null) {
+    return;
+  }
+  const action = btn.dataset.action;
+  const handler = ACTIONS[action];
+  if (handler === undefined) {
+    showToast(`«${ACTION_NAMES[action]}» пока не написано`);
+    return;
+  }
+  handler(btn.dataset.kind, btn);
+});
+
+// ===== Запуск =====
+render();
